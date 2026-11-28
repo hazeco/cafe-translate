@@ -56,6 +56,8 @@ const PREFERRED_VOICES: Record<LangCode, string[]> = {
 let cachedVoices: SpeechSynthesisVoice[] = [];
 let unlocked = false;
 let resumeTimer: ReturnType<typeof setTimeout> | null = null;
+let safetyTimer: ReturnType<typeof setTimeout> | null = null;
+let speechGen = 0;
 let speaking = false;
 let activeOnEnd: (() => void) | null = null;
 const speakingListeners = new Set<(isSpeaking: boolean) => void>();
@@ -161,9 +163,14 @@ export function speakText(
   }
 
   try {
+    const gen = ++speechGen;
     if (resumeTimer) {
       clearTimeout(resumeTimer);
       resumeTimer = null;
+    }
+    if (safetyTimer) {
+      clearTimeout(safetyTimer);
+      safetyTimer = null;
     }
     window.speechSynthesis.cancel();
 
@@ -184,7 +191,14 @@ export function speakText(
     setSpeaking(true);
     opts?.onStart?.();
 
+    let finished = false;
     const finish = () => {
+      if (finished || gen !== speechGen) return;
+      finished = true;
+      if (safetyTimer) {
+        clearTimeout(safetyTimer);
+        safetyTimer = null;
+      }
       setSpeaking(false);
       if (resumeTimer) clearTimeout(resumeTimer);
       const cb = activeOnEnd;
@@ -197,6 +211,10 @@ export function speakText(
     utterance.onend = finish;
     utterance.onerror = finish;
 
+    // Fallback for iOS Safari where SpeechSynthesisUtterance.onend sometimes never fires
+    const maxSpeakMs = Math.max(4000, Math.min(20000, trimmed.length * 180 + 2500));
+    safetyTimer = setTimeout(finish, maxSpeakMs);
+
     window.speechSynthesis.speak(utterance);
     return true;
   } catch {
@@ -207,9 +225,14 @@ export function speakText(
 }
 
 export function stopSpeaking(): void {
+  speechGen += 1;
   if (resumeTimer) {
     clearTimeout(resumeTimer);
     resumeTimer = null;
+  }
+  if (safetyTimer) {
+    clearTimeout(safetyTimer);
+    safetyTimer = null;
   }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();

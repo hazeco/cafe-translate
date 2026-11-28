@@ -125,6 +125,9 @@ export class CafeAudioRecorder {
       this.consecutiveVoiceFrames = 0;
       this.hasSpeech = false;
       this.speechStartedAt = 0;
+    } else if (this.active && this.ctx && this.ctx.state !== 'running') {
+      // iOS Safari may suspend/interrupt AudioContext after speechSynthesis plays
+      void this.ctx.resume().catch(() => {});
     }
   }
 

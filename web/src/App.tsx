@@ -97,6 +97,7 @@ export function App() {
 
   const recorderRef = useRef<CafeAudioRecorder | null>(null);
   const inFlightRef = useRef(false);
+  const chunkQueueRef = useRef<Blob[]>([]);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
@@ -166,42 +167,49 @@ export function App() {
 
   const handleAudioChunk = useCallback(
     async (wavBlob: Blob) => {
+      chunkQueueRef.current.push(wavBlob);
       if (inFlightRef.current) return;
       inFlightRef.current = true;
       setProcessing(true);
       setErrorMsg('');
 
       try {
-        const current = settingsRef.current;
-        const res = await sendAudioChunk(current, wavBlob, current.otherLang, {
-          previousText: sessionTextRef.current,
-          previousSourceLang: sessionLangRef.current,
-        });
-        if (res.silent || !res.text) return;
+        while (chunkQueueRef.current.length > 0) {
+          const nextBlob = chunkQueueRef.current.shift();
+          if (!nextBlob) continue;
 
-        sessionTextRef.current = res.text;
-        sessionLangRef.current = res.sourceLang;
+          const current = settingsRef.current;
+          const res = await sendAudioChunk(current, nextBlob, current.otherLang, {
+            previousText: sessionTextRef.current,
+            previousSourceLang: sessionLangRef.current,
+          });
+          if (res.silent || !res.text) continue;
 
-        setOriginal(res.text);
-        setTranslated(res.translated);
-        setSourceLang(res.sourceLang);
-        setTargetLang(res.targetLang);
-        setStatus('แปลเรียบร้อย — พูดต่อเพื่อต่อประโยค หรือแตะหยุดไมค์ได้เลย');
+          sessionTextRef.current = res.text;
+          sessionLangRef.current = res.sourceLang;
 
-        const updated = appendLocalHistory({
-          id: res.id ?? undefined,
-          original: res.text,
-          translated: res.translated,
-          sourceLang: res.sourceLang,
-          targetLang: res.targetLang,
-          createdAt: res.createdAt,
-        });
-        setLocalHistory(updated);
+          setOriginal(res.text);
+          setTranslated(res.translated);
+          setSourceLang(res.sourceLang);
+          setTargetLang(res.targetLang);
+          setStatus('แปลเรียบร้อย — พูดต่อเพื่อต่อประโยค หรือแตะหยุดไมค์ได้เลย');
 
-        if (current.autoSpeak && res.translated) {
-          speakWithEchoGuard(res.translated, res.targetLang);
+          const updated = appendLocalHistory({
+            id: res.id ?? undefined,
+            original: res.text,
+            translated: res.translated,
+            sourceLang: res.sourceLang,
+            targetLang: res.targetLang,
+            createdAt: res.createdAt,
+          });
+          setLocalHistory(updated);
+
+          if (current.autoSpeak && res.translated) {
+            speakWithEchoGuard(res.translated, res.targetLang);
+          }
         }
       } catch (err) {
+        chunkQueueRef.current = [];
         setErrorMsg(
           err instanceof Error
             ? err.message
@@ -230,6 +238,7 @@ export function App() {
       const recorder = new CafeAudioRecorder();
       recorderRef.current = recorder;
       setEditingOriginal(false);
+      chunkQueueRef.current = [];
       sessionTextRef.current = '';
       sessionLangRef.current = '';
       setOriginal('');
