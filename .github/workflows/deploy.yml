@@ -69,4 +69,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: web
-          command: pages deploy dist --project-name=cafe-translate
+          command: pages deploy dist --project-name=cafe-translate --branch=production
