@@ -1,55 +1,86 @@
-import { useEffect, useState } from 'react';
-import { cn } from '@/lib/utils';
+import { useCallback, useEffect, useState } from 'react';
 
-export function SplashScreen({ onDone }: { onDone?: () => void }) {
-  const [fading, setFading] = useState(false);
+export function SplashScreen({
+  onDone,
+  duration = 1800,
+}: {
+  onDone?: () => void;
+  duration?: number;
+}) {
+  const [isFadingOut, setIsFadingOut] = useState(false);
   const [hidden, setHidden] = useState(false);
+
+  const finish = useCallback(() => {
+    setHidden(true);
+    onDone?.();
+  }, [onDone]);
 
   useEffect(() => {
     const fadeTimer = setTimeout(() => {
-      setFading(true);
-    }, 800);
-    const hideTimer = setTimeout(() => {
-      setHidden(true);
-      onDone?.();
-    }, 1150);
+      setIsFadingOut(true);
+    }, Math.max(0, duration - 400));
+
+    const completeTimer = setTimeout(finish, duration);
 
     return () => {
       clearTimeout(fadeTimer);
-      clearTimeout(hideTimer);
+      clearTimeout(completeTimer);
     };
-  }, [onDone]);
+  }, [duration, finish]);
+
+  const handleSkip = () => {
+    setIsFadingOut(true);
+    setTimeout(finish, 180);
+  };
 
   if (hidden) return null;
 
   return (
     <div
-      aria-hidden={fading}
-      className={cn(
-        'fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F5F5F7] px-6 transition-opacity duration-350 ease-out',
-        fading ? 'pointer-events-none opacity-0' : 'opacity-100',
-      )}
+      onClick={handleSkip}
+      className={`fixed inset-0 z-[9999] flex cursor-pointer select-none flex-col items-center justify-center bg-white text-[#1D1D1F] transition-opacity duration-400 ${
+        isFadingOut ? 'pointer-events-none opacity-0' : 'opacity-100'
+      }`}
     >
-      <div className="flex flex-col items-center gap-4 text-center">
-        <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-[26px] bg-white shadow-[0_12px_32px_rgba(0,113,227,0.16)] ring-1 ring-black/[0.06]">
+      <div className="flex flex-col items-center">
+        {/* Emblem & Brand Title */}
+        <div className="mb-2 flex items-center gap-3.5 transition-transform duration-300 hover:scale-105">
           <img
             src="/icon-192.png"
-            alt="Cafe Translate"
-            className="h-20 w-20 object-contain"
+            alt="Cafe Translate Logo"
+            className="h-14 w-14 object-contain drop-shadow-sm"
+          />
+          <span className="text-3xl font-bold leading-none tracking-tight text-[#1D1D1F]">
+            Cafe Translate
+          </span>
+        </div>
+
+        {/* Subtitle */}
+        <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0071E3]">
+          INSTANT CAFE TRANSLATOR • TH / EN / RU
+        </p>
+
+        {/* Subtle Progress Bar */}
+        <div className="mt-8 h-[2px] w-36 overflow-hidden rounded-full bg-black/[0.06]">
+          <div
+            className="h-full rounded-full bg-[#0071E3]"
+            style={{
+              animation: `splashProgress ${duration}ms linear forwards`,
+            }}
           />
         </div>
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-[#1D1D1F]">
-            Cafe Translate
-          </h1>
-          <p className="text-sm font-medium text-[#6E6E73]">
-            แอพแปลภาษาหน้าร้าน • ไทย / EN / RU
-          </p>
-        </div>
-        <div className="mt-2 h-1 w-24 overflow-hidden rounded-full bg-black/[0.08]">
-          <div className="h-full w-1/2 animate-[pulse_1s_ease-in-out_infinite] rounded-full bg-[#0071E3]" />
-        </div>
+
+        <span className="mt-4 text-[10px] text-[#86868B]">
+          แตะที่ใดก็ได้เพื่อข้าม
+        </span>
       </div>
+
+      <style>{`
+        @keyframes splashProgress {
+          0% { width: 0%; }
+          100% { width: 100%; }
+        }
+      `}</style>
     </div>
   );
 }
