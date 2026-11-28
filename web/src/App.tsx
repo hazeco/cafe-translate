@@ -20,6 +20,7 @@ import { FullscreenDisplay } from '@/components/FullscreenDisplay';
 import { HistorySheet } from '@/components/HistorySheet';
 import { PhrasesLibrarySheet } from '@/components/PhrasesLibrarySheet';
 import { SettingsDialog } from '@/components/SettingsDialog';
+import { SplashScreen } from '@/components/SplashScreen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -505,6 +506,7 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#F5F5F7] text-[#1D1D1F]">
+      <SplashScreen />
       {/* Minimal Apple-style Top Bar */}
       <header className="safe-top sticky top-0 z-30 border-b border-black/[0.06] bg-[#F5F5F7]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 pb-3 sm:px-6">

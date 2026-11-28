@@ -120,7 +120,10 @@ export function AddPhraseDialog({
           </label>
           <Input
             value={th}
-            onChange={(e) => setTh(e.target.value)}
+            onChange={(e) => {
+              setTh(e.target.value);
+              setError('');
+            }}
             placeholder="เช่น เมนูนี้หมดแล้วค่ะ รับอย่างอื่นแทนไหมคะ"
             maxLength={200}
           />
@@ -152,7 +155,10 @@ export function AddPhraseDialog({
           </label>
           <Input
             value={en}
-            onChange={(e) => setEn(e.target.value)}
+            onChange={(e) => {
+              setEn(e.target.value);
+              setError('');
+            }}
             placeholder="This item is sold out..."
             maxLength={250}
           />
@@ -164,7 +170,10 @@ export function AddPhraseDialog({
           </label>
           <Input
             value={ru}
-            onChange={(e) => setRu(e.target.value)}
+            onChange={(e) => {
+              setRu(e.target.value);
+              setError('');
+            }}
             placeholder="Это блюдо закончилось..."
             maxLength={250}
           />
