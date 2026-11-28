@@ -1,0 +1,4 @@
+# คัดลอกไฟล์นี้เป็น .dev.vars แล้วใส่คีย์จริงของคุณเอง (ไฟล์ .dev.vars ถูกซ่อนใน .gitignore แล้ว ห้าม commit เด็ดขาด)
+GROQ_API_KEY=replace_with_your_groq_api_key
+# รหัสร้านสำหรับ Header X-App-Token (แนะนำให้สุ่มอย่างน้อย 32 ตัวอักษร เช่น openssl rand -hex 24)
+APP_API_TOKEN=replace_with_your_random_shop_token

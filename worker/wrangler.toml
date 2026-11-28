@@ -1,0 +1,27 @@
+name = "cafe-translate-api"
+main = "src/index.ts"
+compatibility_date = "2025-02-14"
+
+# ฐานข้อมูล D1 สำหรับเก็บประวัติการคุยของร้าน
+# วิธีสร้างครั้งแรก:
+#   bunx wrangler d1 create cafe_translate
+# หรือ:
+#   npx wrangler d1 create cafe_translate
+# จากนั้นนำ database_id ที่ได้มาแทนที่ด้านล่าง แล้วรัน:
+#   bun run db:migrate:remote
+[[d1_databases]]
+binding = "DB"
+database_name = "cafe_translate"
+database_id = "b6904249-0388-4163-b311-9285e37077b5"
+
+[vars]
+# ห้ามใส่คีย์จริงในไฟล์นี้เด็ดขาด!
+# คีย์ลับให้ตั้งด้วย wrangler secret put (บน production) หรือใส่ใน .dev.vars (ตอนรันในเครื่อง):
+#   wrangler secret put GROQ_API_KEY
+#   wrangler secret put APP_API_TOKEN
+GROQ_TRANSLATE_MODEL = "openai/gpt-oss-20b"
+MAX_AUDIO_BYTES = "1000000"
+RATE_LIMIT_PER_MIN = "60"
+# ระบุโดเมนของหน้าบ้าน (Cloudflare Pages) คั่นด้วยลูกน้ำ เช่น:
+ALLOWED_ORIGINS = "https://cafe-translate.pages.dev,http://localhost:5173,http://127.0.0.1:5173"
+

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D1D1F" />
+      <stop offset="100%" stop-color="#2C2C2E" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A84FF" />
+      <stop offset="100%" stop-color="#0071E3" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <!-- Clean speech bubble + coffee cup motif -->
+  <rect x="96" y="112" width="248" height="176" rx="44" fill="#FFFFFF" />
+  <path d="M150 284 L132 336 L204 284 Z" fill="#FFFFFF" />
+  <!-- Coffee cup inside white bubble -->
+  <path d="M168 176 H252 V216 C252 242 232 258 210 258 C188 258 168 242 168 216 Z" fill="#1D1D1F" />
+  <path d="M252 188 H266 C276 188 282 195 282 204 C282 213 276 220 266 220 H252" fill="none" stroke="#1D1D1F" stroke-width="14" stroke-linecap="round" />
+  <!-- Steam lines -->
+  <path d="M196 144 C196 154 204 154 204 164" fill="none" stroke="#0071E3" stroke-width="10" stroke-linecap="round" />
+  <path d="M224 144 C224 154 232 154 232 164" fill="none" stroke="#0071E3" stroke-width="10" stroke-linecap="round" />
+  <!-- Secondary translation bubble -->
+  <rect x="216" y="256" width="200" height="140" rx="40" fill="url(#accent)" />
+  <path d="M366 392 L382 436 L320 392 Z" fill="url(#accent)" />
+  <!-- Crisp translate glyph lines -->
+  <text x="316" y="344" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="68" font-weight="700" fill="#FFFFFF">A/ก</text>
+</svg>

@@ -1,0 +1,31 @@
+{
+  "name": "Cafe Translate — แปลภาษาหน้าร้าน",
+  "short_name": "Cafe Translate",
+  "description": "แอพแปลภาษาหน้าร้านสำหรับเจ้าของร้าน ไทย อังกฤษ รัสเซีย",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F5F7",
+  "theme_color": "#F5F5F7",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
