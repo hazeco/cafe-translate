@@ -5,6 +5,7 @@ const SILENCE_MS_SMART_PAUSE = 1100;
 const MAX_UTTERANCE_MS = 6000;
 const MIN_UTTERANCE_SAMPLES = TARGET_SAMPLE_RATE * 0.4; // 0.4s minimum speech
 const MIN_ONSET_FRAMES = 2; // กันเสียงกระทบสั้นๆ (แก้ว/ช้อน/น้ำแข็ง)
+const MIN_ONSET_FRAMES_BARGE_IN = 3; // ต้องพูดชัดเจนขึ้นเล็กน้อยเมื่อจะพูดแทรกเสียงอ่าน (barge-in)
 
 const RMS_THRESHOLDS: Record<MicSensitivity, number> = {
   quiet: 0.016,
@@ -114,6 +115,7 @@ export class CafeAudioRecorder {
   private lastVoiceAt = 0;
   private active = false;
   private paused = false;
+  private ttsSpeaking = false;
 
   setPaused(paused: boolean): void {
     this.paused = paused;
@@ -131,10 +133,18 @@ export class CafeAudioRecorder {
     }
   }
 
+  setTtsSpeaking(speaking: boolean): void {
+    this.ttsSpeaking = speaking;
+    if (!speaking && this.active && this.ctx && this.ctx.state !== 'running') {
+      void this.ctx.resume().catch(() => {});
+    }
+  }
+
   async start(opts: {
     sensitivity?: MicSensitivity;
     onChunk: (wav: Blob) => void;
     onLevel?: (level: number) => void;
+    onBargeIn?: () => void;
   }): Promise<void> {
     if (this.active) return;
 
@@ -212,13 +222,23 @@ export class CafeAudioRecorder {
       opts.onLevel?.(Math.min(1, rms * 10));
 
       const now = Date.now();
-      const isVoice = rms >= threshold;
+      const activeThreshold = this.ttsSpeaking
+        ? Math.max(threshold * 1.8, 0.05)
+        : threshold;
+      const onsetFramesNeeded = this.ttsSpeaking
+        ? MIN_ONSET_FRAMES_BARGE_IN
+        : MIN_ONSET_FRAMES;
+      const isVoice = rms >= activeThreshold;
       const pcm16 = downsampleTo16k(input, ctx.sampleRate);
 
       if (!this.hasSpeech) {
         if (isVoice) {
           this.consecutiveVoiceFrames += 1;
-          if (this.consecutiveVoiceFrames >= MIN_ONSET_FRAMES) {
+          if (this.consecutiveVoiceFrames >= onsetFramesNeeded) {
+            if (this.ttsSpeaking) {
+              this.ttsSpeaking = false;
+              opts.onBargeIn?.();
+            }
             this.hasSpeech = true;
             this.speechStartedAt = now;
             this.lastVoiceAt = now;

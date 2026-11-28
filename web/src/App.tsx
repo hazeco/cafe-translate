@@ -160,8 +160,8 @@ export function App() {
           : current.voiceTh;
     speakText(text, lang, {
       voiceName,
-      onStart: () => recorderRef.current?.setPaused(true),
-      onEnd: () => recorderRef.current?.setPaused(false),
+      onStart: () => recorderRef.current?.setTtsSpeaking(true),
+      onEnd: () => recorderRef.current?.setTtsSpeaking(false),
     });
   }, []);
 
@@ -252,6 +252,9 @@ export function App() {
           void handleAudioChunk(wav);
         },
         onLevel: (lvl) => setMicLevel(lvl),
+        onBargeIn: () => {
+          stopSpeaking();
+        },
       });
 
       setListening(true);
