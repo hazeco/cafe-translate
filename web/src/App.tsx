@@ -136,6 +136,9 @@ export function App() {
   const updateSettings = (next: AppSettings) => {
     setSettings(next);
     saveSettings(next);
+    if (next.appToken.trim()) {
+      setErrorMsg('');
+    }
   };
 
   const handleOtherLangChange = (lang: 'en' | 'ru') => {

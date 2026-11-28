@@ -215,7 +215,10 @@ export function SettingsDialog({
             <Input
               type={showToken ? 'text' : 'password'}
               value={appToken}
-              onChange={(e) => setAppToken(e.target.value.replace(/\s+/g, ''))}
+              onChange={(e) => {
+                setAppToken(e.target.value.replace(/\s+/g, ''));
+                setError('');
+              }}
               placeholder="กรอกรหัสเข้าใช้งานร้าน"
               autoComplete="off"
               className="pr-11"
