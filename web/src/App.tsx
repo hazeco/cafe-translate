@@ -25,6 +25,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   createCategoryRemote,
   createPhraseRemote,
@@ -67,6 +68,7 @@ export function App() {
   const [customPhrases, setCustomPhrases] = useState<QuickPhrase[]>(() =>
     loadCustomPhrases(),
   );
+  const [loadingPhrases, setLoadingPhrases] = useState(false);
   const [localHistory, setLocalHistory] = useState<HistoryItem[]>(() =>
     loadLocalHistory(),
   );
@@ -119,6 +121,7 @@ export function App() {
   useEffect(() => {
     if (!settings.appToken.trim()) return;
     let cancelled = false;
+    setLoadingPhrases(true);
     void fetchCustomPhrasesRemote(settings)
       .then((res) => {
         if (cancelled || !res.dbEnabled) return;
@@ -129,6 +132,9 @@ export function App() {
       })
       .catch(() => {
         // ออฟไลน์หรือยังไม่ได้ตั้งค่ารหัส: ใช้แคชในเครื่องแทนได้ปกติ
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingPhrases(false);
       });
     return () => {
       cancelled = true;
@@ -716,14 +722,21 @@ export function App() {
                 )}
               </div>
 
-              <p
-                className={cn(
-                  'min-h-[3.25rem] text-2xl font-bold leading-snug tracking-tight sm:text-4xl',
-                  translated ? 'text-[#1D1D1F]' : 'text-[#86868B]',
-                )}
-              >
-                {translated || 'คำแปลตัวใหญ่จะขึ้นตรงนี้'}
-              </p>
+              {processing && !translated ? (
+                <div className="min-h-[3.25rem] space-y-2.5 py-1">
+                  <Skeleton className="h-6 w-4/5 rounded-lg bg-[#0071E3]/15 sm:h-8" />
+                  <Skeleton className="h-6 w-3/5 rounded-lg bg-[#0071E3]/10 sm:h-8" />
+                </div>
+              ) : (
+                <p
+                  className={cn(
+                    'min-h-[3.25rem] text-2xl font-bold leading-snug tracking-tight sm:text-4xl',
+                    translated ? 'text-[#1D1D1F]' : 'text-[#86868B]',
+                  )}
+                >
+                  {translated || 'คำแปลตัวใหญ่จะขึ้นตรงนี้'}
+                </p>
+              )}
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -833,38 +846,55 @@ export function App() {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {featuredPhrases.map((phrase) => (
-              <button
-                key={phrase.id}
-                type="button"
-                onClick={() => handleSelectPhrase(phrase)}
-                className="flex min-h-[104px] cursor-pointer flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-3.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0071E3]/40 hover:shadow-md active:scale-[0.98]"
-              >
-                <p className="text-sm font-semibold leading-snug text-[#1D1D1F] sm:text-base line-clamp-2">
-                  {phrase.th}
-                </p>
-                <p className="mt-2 text-xs text-[#6E6E73] line-clamp-1 sm:text-sm">
-                  {phraseTextFor(phrase, settings.otherLang)}
-                </p>
-              </button>
-            ))}
+            {loadingPhrases && allPhrases.length === 0 ? (
+              Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="flex min-h-[104px] flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-3.5"
+                >
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-5/6 rounded-lg" />
+                    <Skeleton className="h-4 w-2/3 rounded-lg" />
+                  </div>
+                  <Skeleton className="mt-3 h-3 w-1/2 rounded-lg" />
+                </div>
+              ))
+            ) : (
+              <>
+                {featuredPhrases.map((phrase) => (
+                  <button
+                    key={phrase.id}
+                    type="button"
+                    onClick={() => handleSelectPhrase(phrase)}
+                    className="flex min-h-[104px] cursor-pointer flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-3.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0071E3]/40 hover:shadow-md active:scale-[0.98]"
+                  >
+                    <p className="text-sm font-semibold leading-snug text-[#1D1D1F] sm:text-base line-clamp-2">
+                      {phrase.th}
+                    </p>
+                    <p className="mt-2 text-xs text-[#6E6E73] line-clamp-1 sm:text-sm">
+                      {phraseTextFor(phrase, settings.otherLang)}
+                    </p>
+                  </button>
+                ))}
 
-            {/* 6th Card: Open Full Categorized Phrase Library */}
-            <button
-              type="button"
-              onClick={() => setShowPhrasesLibrary(true)}
-              className="flex min-h-[104px] cursor-pointer flex-col justify-between rounded-2xl border border-[#0071E3]/25 bg-[#0071E3]/[0.06] p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0071E3]/[0.11] hover:shadow-md active:scale-[0.98]"
-            >
-              <div className="flex items-center justify-between text-[#0071E3]">
-                <span className="text-sm font-bold sm:text-base">
-                  ดูประโยคทั้งหมด
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0" />
-              </div>
-              <p className="mt-2 text-xs font-medium text-[#0071E3]/80 sm:text-sm">
-                {allPhrases.length} ประโยค • {allCategories.length} หมวดหมู่
-              </p>
-            </button>
+                {/* 6th Card: Open Full Categorized Phrase Library */}
+                <button
+                  type="button"
+                  onClick={() => setShowPhrasesLibrary(true)}
+                  className="flex min-h-[104px] cursor-pointer flex-col justify-between rounded-2xl border border-[#0071E3]/25 bg-[#0071E3]/[0.06] p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0071E3]/[0.11] hover:shadow-md active:scale-[0.98]"
+                >
+                  <div className="flex items-center justify-between text-[#0071E3]">
+                    <span className="text-sm font-bold sm:text-base">
+                      ดูประโยคทั้งหมด
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0" />
+                  </div>
+                  <p className="mt-2 text-xs font-medium text-[#0071E3]/80 sm:text-sm">
+                    {allPhrases.length} ประโยค • {allCategories.length} หมวดหมู่
+                  </p>
+                </button>
+              </>
+            )}
           </div>
         </section>
       </main>
@@ -944,6 +974,7 @@ export function App() {
         categories={allCategories}
         phrases={allPhrases}
         otherLang={settings.otherLang}
+        loading={loadingPhrases}
         onSelectPhrase={handleSelectPhrase}
         onAddCategory={handleAddCategory}
         onDeleteCategory={handleDeleteCategory}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cafe-translate-v4';
+const CACHE_NAME = 'cafe-translate-v5';
 const STATIC_ASSETS = ['/', '/manifest.json', '/icon.svg', '/icon-192.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {

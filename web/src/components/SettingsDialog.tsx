@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Sheet } from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { checkHealth, fetchUsage, type UsageResponse } from '@/lib/api';
 import { type AppSettings, settingsSchema } from '@/lib/storage';
@@ -327,11 +328,18 @@ export function SettingsDialog({
                 </span>
               </div>
             </>
+          ) : loadingUsage ? (
+            <div className="space-y-2.5 pt-1">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-28 rounded-lg" />
+                <Skeleton className="h-3.5 w-24 rounded-lg" />
+              </div>
+              <Skeleton className="h-2 w-full rounded-full" />
+              <Skeleton className="h-3 w-48 rounded-lg" />
+            </div>
           ) : (
             <p className="text-xs text-[#6E6E73]">
-              {loadingUsage
-                ? 'กำลังโหลดข้อมูลการใช้งาน...'
-                : 'กรอกรหัสเข้าใช้งานร้านและกดรีเฟรชเพื่อดูจำนวนการใช้งานวันนี้'}
+              กรอกรหัสเข้าใช้งานร้านและกดรีเฟรชเพื่อดูจำนวนการใช้งานวันนี้
             </p>
           )}
         </div>

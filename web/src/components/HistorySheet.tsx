@@ -2,7 +2,6 @@ import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
-  Loader2,
   Trash2,
   Volume2,
 } from 'lucide-react';
@@ -11,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DatePicker, TimePicker } from '@/components/ui/date-time-picker';
 import { Sheet } from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
 import { deleteHistoryRemote, fetchHistory } from '@/lib/api';
 import { type AppSettings, clearLocalHistory } from '@/lib/storage';
 import { speakText } from '@/lib/tts';
@@ -401,9 +401,20 @@ export function HistorySheet({
 
         {/* List Content */}
         {loading ? (
-          <div className="flex items-center justify-center py-12 text-[#6E6E73]">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-            กำลังโหลดประวัติ...
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="space-y-2.5 rounded-2xl border border-black/[0.06] bg-[#F5F5F7]/70 p-4"
+              >
+                <div className="flex items-center justify-between">
+                  <Skeleton className="h-5 w-24 rounded-full" />
+                  <Skeleton className="h-3.5 w-16 rounded-lg" />
+                </div>
+                <Skeleton className="h-4 w-3/4 rounded-lg" />
+                <Skeleton className="h-5 w-5/6 rounded-lg" />
+              </div>
+            ))}
           </div>
         ) : items.length === 0 ? (
           <div className="rounded-2xl bg-[#F5F5F7] py-12 text-center text-base text-[#6E6E73]">

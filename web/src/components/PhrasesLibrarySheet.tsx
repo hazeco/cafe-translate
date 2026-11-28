@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet } from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   customCategorySchema,
   type PhraseCategory,
@@ -29,6 +30,7 @@ export function PhrasesLibrarySheet({
   categories,
   phrases,
   otherLang,
+  loading = false,
   onSelectPhrase,
   onAddCategory,
   onDeleteCategory,
@@ -40,6 +42,7 @@ export function PhrasesLibrarySheet({
   categories: PhraseCategory[];
   phrases: QuickPhrase[];
   otherLang: LangCode;
+  loading?: boolean;
   onSelectPhrase: (phrase: QuickPhrase) => void;
   onAddCategory: (name: string) => void;
   onDeleteCategory: (id: string) => void;
@@ -388,7 +391,22 @@ export function PhrasesLibrarySheet({
         )}
 
         {/* Phrase Grid: Always 2 per row (grid-cols-2), No Trash Icon on Card Face unless Manage Mode */}
-        {filtered.length === 0 ? (
+        {loading && phrases.length === 0 ? (
+          <div className="grid grid-cols-2 gap-2.5">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="flex min-h-[96px] flex-col justify-between rounded-2xl border border-black/[0.06] bg-[#F5F5F7]/70 p-3 sm:p-3.5"
+              >
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-5/6 rounded-lg" />
+                  <Skeleton className="h-4 w-2/3 rounded-lg" />
+                </div>
+                <Skeleton className="mt-3 h-3 w-1/2 rounded-lg" />
+              </div>
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="rounded-2xl bg-[#F5F5F7] py-10 text-center text-sm text-[#6E6E73]">
             ไม่พบประโยคในหมวดนี้ กด “เพิ่มประโยค” เพื่อสร้างประโยคใหม่ได้เลย
           </div>
