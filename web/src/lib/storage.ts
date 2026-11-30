@@ -45,6 +45,12 @@ const DEFAULT_API_URL =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim().replace(/\/+$/, '') ||
   'http://localhost:8787';
 
+export const IS_DEMO_MODE =
+  (import.meta.env.VITE_DEMO_MODE as string | undefined)?.toLowerCase() === 'true';
+
+const DEFAULT_DEMO_TOKEN =
+  (IS_DEMO_MODE ? (import.meta.env.VITE_DEMO_TOKEN as string | undefined)?.trim() : '') || '';
+
 function normSensitivity(v: unknown): MicSensitivity {
   if (v === 'quiet' || v === 'noisy') return v;
   return 'normal';
@@ -53,7 +59,7 @@ function normSensitivity(v: unknown): MicSensitivity {
 export function loadSettings(): AppSettings {
   const defaults: AppSettings = {
     apiBaseUrl: DEFAULT_API_URL,
-    appToken: '',
+    appToken: DEFAULT_DEMO_TOKEN,
     autoSpeak: true,
     micSensitivity: 'normal',
     otherLang: 'en',

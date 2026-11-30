@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AddPhraseDialog } from '@/components/AddPhraseDialog';
+import { DemoTour } from '@/components/DemoTour';
 import { FullscreenDisplay } from '@/components/FullscreenDisplay';
 import { HistorySheet } from '@/components/HistorySheet';
 import { PhrasesLibrarySheet } from '@/components/PhrasesLibrarySheet';
@@ -48,6 +49,7 @@ import {
 import {
   type AppSettings,
   appendLocalHistory,
+  IS_DEMO_MODE,
   loadLocalHistory,
   loadSettings,
   saveSettings,
@@ -534,6 +536,7 @@ export function App() {
             <Button
               variant="outline"
               size="sm"
+              data-tour="history-btn"
               onClick={() => setShowHistory(true)}
               className="h-9 gap-1.5 px-2.5 text-xs hover:border-black/20 sm:h-10 sm:px-3.5 sm:text-sm"
             >
@@ -543,6 +546,7 @@ export function App() {
             <Button
               variant="outline"
               size="sm"
+              data-tour="settings-btn"
               onClick={() => setShowSettings(true)}
               className="h-9 gap-1.5 px-2.5 text-xs hover:border-black/20 sm:h-10 sm:px-3.5 sm:text-sm"
             >
@@ -575,7 +579,7 @@ export function App() {
         )}
 
         {/* Language Segmented Control with Smooth iOS Sliding Pill */}
-        <section className="flex items-center justify-between gap-2">
+        <section data-tour="lang-switch" className="flex items-center justify-between gap-2">
           <span className="text-sm font-semibold text-[#1D1D1F] sm:text-base">
             ลูกค้าพูดภาษา
           </span>
@@ -630,7 +634,7 @@ export function App() {
         )}
 
         {/* Dual Translation Cards (Responsive 1 col mobile / 2 col desktop) */}
-        <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <section data-tour="translation-cards" className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {/* Card 1: Original (Editable - pauses/stops mic immediately) */}
           <Card className="flex flex-col justify-between p-4 transition-shadow duration-200 hover:shadow-md sm:p-5">
             <div>
@@ -739,7 +743,7 @@ export function App() {
               )}
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            <div data-tour="card-actions" className="mt-4 grid grid-cols-2 gap-2">
               {isSpeaking ? (
                 <Button
                   variant="destructive"
@@ -780,6 +784,7 @@ export function App() {
         <section>
           <button
             type="button"
+            data-tour="keyboard-toggle"
             onClick={() => setShowKeyboard((s) => !s)}
             className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-black/[0.06] bg-white px-4 py-3 text-sm font-semibold text-[#6E6E73] transition-all duration-200 hover:border-black/15 hover:text-[#1D1D1F] hover:shadow-xs sm:text-base"
           >
@@ -821,7 +826,7 @@ export function App() {
         </section>
 
         {/* Quick Cafe Phrases: 5 Cards + 6th "View All" Card (2 per row on mobile, 3 per row on desktop) */}
-        <section className="space-y-3 pt-1">
+        <section data-tour="quick-phrases" className="space-y-3 pt-1">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <h2 className="truncate text-base font-bold tracking-tight text-[#1D1D1F] sm:text-lg">
@@ -834,6 +839,7 @@ export function App() {
             <Button
               variant="outline"
               size="sm"
+              data-tour="add-phrase-btn"
               onClick={() => {
                 setAddPhraseDefaultCat(undefined);
                 setShowAddPhrase(true);
@@ -880,6 +886,7 @@ export function App() {
                 {/* 6th Card: Open Full Categorized Phrase Library */}
                 <button
                   type="button"
+                  data-tour="all-phrases-btn"
                   onClick={() => setShowPhrasesLibrary(true)}
                   className="flex min-h-[104px] cursor-pointer flex-col justify-between rounded-2xl border border-[#0071E3]/25 bg-[#0071E3]/[0.06] p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0071E3]/[0.11] hover:shadow-md active:scale-[0.98]"
                 >
@@ -900,7 +907,7 @@ export function App() {
       </main>
 
       {/* Thumb-Zone Fixed Bottom Mic Dock */}
-      <footer className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.07] bg-white/92 backdrop-blur-lg">
+      <footer data-tour="mic-dock" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.07] bg-white/92 backdrop-blur-lg">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-2 px-4 pt-3">
           <p className="text-center text-sm font-medium text-[#6E6E73]">
             {status}
@@ -993,6 +1000,8 @@ export function App() {
         defaultCategoryId={addPhraseDefaultCat}
         onSave={handleAddCustomPhrase}
       />
+
+      {IS_DEMO_MODE && <DemoTour />}
     </div>
   );
 }
