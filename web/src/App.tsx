@@ -636,7 +636,7 @@ export function App() {
         {/* Dual Translation Cards (Responsive 1 col mobile / 2 col desktop) */}
         <section data-tour="translation-cards" className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {/* Card 1: Original (Editable - pauses/stops mic immediately) */}
-          <Card className="flex flex-col justify-between p-4 transition-shadow duration-200 hover:shadow-md sm:p-5">
+          <Card data-tour="original-card" className="flex flex-col justify-between p-4 transition-shadow duration-200 hover:shadow-md sm:p-5">
             <div>
               <div className="mb-2 flex items-center justify-between gap-2">
                 <Badge>ต้นฉบับ • {langLabel(sourceLang)}</Badge>
@@ -713,7 +713,7 @@ export function App() {
           </Card>
 
           {/* Card 2: Translated (Hero Output for Customer) */}
-          <Card className="flex flex-col justify-between border-[#0071E3]/15 p-4 transition-shadow duration-200 hover:shadow-md sm:p-5">
+          <Card data-tour="translated-card" className="flex flex-col justify-between border-[#0071E3]/15 p-4 transition-shadow duration-200 hover:shadow-md sm:p-5">
             <div>
               <div className="mb-2 flex items-center justify-between gap-2">
                 <Badge className="bg-[#0071E3]/10 text-[#0071E3]">
@@ -803,7 +803,7 @@ export function App() {
             )}
           >
             <div className="overflow-hidden">
-              <Card className="p-3">
+              <Card data-tour="keyboard-form" className="p-3">
                 <form onSubmit={handleManualTranslate} className="flex gap-2">
                   <Input
                     value={manualText}
@@ -1001,7 +1001,24 @@ export function App() {
         onSave={handleAddCustomPhrase}
       />
 
-      {IS_DEMO_MODE && <DemoTour />}
+      {IS_DEMO_MODE && (
+        <DemoTour
+          actions={{
+            openKeyboard: () => setShowKeyboard(true),
+            closeModals: () => {
+              setShowFullscreen(false);
+              setShowHistory(false);
+              setShowSettings(false);
+              setShowPhrasesLibrary(false);
+              setShowAddPhrase(false);
+            },
+            openPhrasesLibrary: () => setShowPhrasesLibrary(true),
+            openAddPhrase: () => setShowAddPhrase(true),
+            openHistory: () => setShowHistory(true),
+            openSettings: () => setShowSettings(true),
+          }}
+        />
+      )}
     </div>
   );
 }
