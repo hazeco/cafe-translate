@@ -116,10 +116,63 @@ export function saveSettings(settings: AppSettings): void {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(clean));
 }
 
+const DEMO_SEED_HISTORY = (): HistoryItem[] => {
+  const now = Date.now();
+  return [
+    {
+      id: 'demo-h-1',
+      original: 'รับเป็นไอซ์อเมริกาโน่ หวาน 25% หนึ่งแก้วนะคะ',
+      translated: 'One Iced Americano with 25% sweetness, please.',
+      sourceLang: 'th',
+      targetLang: 'en',
+      createdAt: now - 1000 * 60 * 4,
+    },
+    {
+      id: 'demo-h-2',
+      original: 'Можно латте со льдом на овсяном молоке, без сахара?',
+      translated: 'ขอไอซ์ลาเต้นมโอ๊ต ไม่ใส่ไซรัปได้ไหมคะ?',
+      sourceLang: 'ru',
+      targetLang: 'th',
+      createdAt: now - 1000 * 60 * 11,
+    },
+    {
+      id: 'demo-h-3',
+      original: 'สแกนจ่าย PromptPay ตรงนี้ได้เลยครับ ยอด 145 บาท',
+      translated: 'You can scan PromptPay QR right here. The total is 145 THB.',
+      sourceLang: 'th',
+      targetLang: 'en',
+      createdAt: now - 1000 * 60 * 23,
+    },
+    {
+      id: 'demo-h-4',
+      original: 'Do you have decaf espresso or matcha latte?',
+      translated: 'ทางร้านมีเอสเปรสโซ่แบบไม่มีคาเฟอีน หรือมัทฉะลาเต้ไหมครับ?',
+      sourceLang: 'en',
+      targetLang: 'th',
+      createdAt: now - 1000 * 60 * 38,
+    },
+    {
+      id: 'demo-h-5',
+      original: 'รอสักประมาณ 3 นาทีนะคะ เดี๋ยวพนักงานนำไปเสิร์ฟให้ที่โต๊ะ',
+      translated: 'Подождите, пожалуйста, около 3 минут — мы принесём заказ к вашему столику.',
+      sourceLang: 'th',
+      targetLang: 'ru',
+      createdAt: now - 1000 * 60 * 52,
+    },
+  ];
+};
+
 export function loadLocalHistory(): HistoryItem[] {
   try {
     const raw = localStorage.getItem(LOCAL_HISTORY_KEY);
-    if (!raw) return [];
+    if (!raw) {
+      if (IS_DEMO_MODE) {
+        const seeded = DEMO_SEED_HISTORY();
+        saveLocalHistory(seeded);
+        return seeded;
+      }
+      return [];
+    }
     const arr = JSON.parse(raw);
     if (!Array.isArray(arr)) return [];
     return arr.filter(
